@@ -1,2 +1,4 @@
-# carnet-sante-virtuel
-CSV, Carnet de Santé Virtuel : prototype de carnet privé avec accès contrôlé et traçabilité. Phase de test, données fictives uniquement.
+# CSV : Carnet de Santé Virtuel
+Prototype en phase de test. Aucune donnée réelle de patient.
+
+Lancer : pip install -r requirements.txt puis python app.py
