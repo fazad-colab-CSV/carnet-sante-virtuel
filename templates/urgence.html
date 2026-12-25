@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block contenu %}<h1>Accès d’urgence</h1>
+{% if not p %}<p class="carte alerte">Réservé au danger immédiat quand le patient ne peut pas donner son code. Chaque accès est tracé et signalé à l’autorité de santé.</p>
+<form method="post" class="carte" autocomplete="off"><input type="hidden" name="csrf" value="{{csrf()}}">
+<input name="matricule" placeholder="Matricule du patient" required><textarea name="motif" placeholder="Motif de l’urgence (obligatoire)" required></textarea><button>Voir les données vitales</button></form>
+{% else %}<div class="carte"><h2>{{p.nom}} {{p.prenom}}, {{p.date_naissance|age}}</h2><p>Groupe sanguin : <span class="grand">{{p.groupe_sanguin or 'Inconnu'}}</span></p></div>
+<div class="carte {{'alerte' if allergies}}"><h2>Allergies</h2><ul>{% for a in allergies %}<li>{{a.substance}} ({{a.severite}}) {{a.notes}}</li>{% else %}<li>Aucune saisie (cela ne prouve pas l’absence d’allergie).</li>{% endfor %}</ul></div>
+<div class="carte"><h2>Traitements en cours</h2><ul>{% for t in traitements %}<li>{{t.libelle}} {{t.notes}}</li>{% else %}<li>Aucun saisi.</li>{% endfor %}</ul></div>
+<button onclick="print()">Imprimer</button>{% endif %}{% endblock %}

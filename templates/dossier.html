@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block contenu %}<h1>{{p.nom}} {{p.prenom}}</h1>
+{% include "alerte.html" %}
+{% set ecrit = g.user.role!='lecture' %}
+<p class="onglets">{% for id, titre in [('identite','Identité'),('allergies','Allergies'),('antecedents','Antécédents et traitements'),('constantes','Constantes'),('consultations','Consultations'),('vaccins','Vaccins')] %}<a href="#{{id}}">{{titre}}</a>{% endfor %}</p>
+<section class="onglet" data-id="identite">{% if g.user.autorite %}<details><summary>Redéfinir le code du patient</summary><form method="post" action="/patient/{{p.id}}/code"><input type="hidden" name="csrf" value="{{csrf()}}"><input name="code" type="password" inputmode="numeric" maxlength="6" placeholder="Nouveau code, saisi par le patient" required><input name="motif" placeholder="Motif (identité vérifiée)" required><button>Enregistrer le code</button></form></details>{% endif %}<h2>Identité</h2>
+{% if a_photo %}<img class="photo" src="/patient/{{p.id}}/photo" alt="Photo du patient">{% endif %}
+<p>Âge : {{p.date_naissance|age}}</p><table>{% for n, titre, t in champs %}<tr><th>{{titre}}</th><td>{{(p[n]|fr if t=='date' else p[n]) or '—'}}</td></tr>{% endfor %}</table>
+{% if ecrit %}<details><summary>Modifier la fiche</summary><form method="post" action="/patient/{{p.id}}/modifier" enctype="multipart/form-data" class="carte"><input type="hidden" name="csrf" value="{{csrf()}}">{% include "champs.html" %}<input name="motif" placeholder="Motif de la modification (obligatoire)" required><button>Enregistrer les modifications</button></form></details>{% endif %}</section>
+<section class="onglet" data-id="allergies"><h2>Allergies</h2><ul>{% for a in allergies %}<li>{{a.substance}} ({{a.severite}}) {{a.notes}}</li>{% else %}<li>Aucune allergie saisie.</li>{% endfor %}</ul>
+{% if ecrit %}<details><summary>Ajouter une allergie</summary><form method="post" action="/patient/{{p.id}}/allergies"><input type="hidden" name="csrf" value="{{csrf()}}">
+<input name="substance" placeholder="Substance" required><select name="severite"><option>légère</option><option>modérée</option><option>sévère</option></select><input name="notes" placeholder="Notes"><button>Ajouter l’allergie</button></form></details>{% endif %}
+</section>
+<section class="onglet" data-id="antecedents"><h2>Antécédents et traitements</h2><ul>{% for a in antecedents %}<li>{{a.type}} : {{a.libelle}} {{a.notes}}{% if not a.actif %} (terminé){% elif ecrit %}
+<form method="post" action="/patient/{{p.id}}/antecedents/{{a.id}}/terminer"><input type="hidden" name="csrf" value="{{csrf()}}"><input name="motif" placeholder="Motif de fin" required><button>Marquer terminé</button></form>{% endif %}</li>{% else %}<li>Rien de saisi.</li>{% endfor %}</ul>
+{% if ecrit %}<form method="post" action="/patient/{{p.id}}/antecedents" class="carte"><input type="hidden" name="csrf" value="{{csrf()}}">
+<select name="type"><option>Antécédent</option><option>Traitement en cours</option><option>Contre-indication</option><option>Grossesse</option></select><input name="libelle" placeholder="Description" required><input name="notes" placeholder="Notes (dose, depuis quand…)"><button>Ajouter</button></form>{% endif %}</section>
+<section class="onglet" data-id="constantes"><h2>Constantes</h2>{% include "mesure.html" %}
+{% if ecrit %}<form method="post" action="/patient/{{p.id}}/constantes" class="carte"><input type="hidden" name="csrf" value="{{csrf()}}"><label>Date<input name="date_acte" type="date" required></label>
+{% for n, t, mini, maxi in [('ta_sys','TA systolique (mmHg)',40,300),('ta_dia','TA diastolique (mmHg)',20,200),('fc','Fréquence cardiaque (/min)',20,300),('temperature','Température (°C)',25,45),('spo2','SpO2 (%)',30,100),('poids','Poids (kg)',0.3,400),('taille','Taille (cm)',20,250)] %}<input name="{{n}}" type="number" step="any" min="{{mini}}" max="{{maxi}}" placeholder="{{t}}">{% endfor %}<button>Ajouter les constantes</button></form>{% endif %}</section>
+<section class="onglet" data-id="consultations"><h2>Consultations</h2><table><tr><th>Date</th><th>Hôpital</th><th>Motif</th><th>Constantes</th><th>Diagnostic</th><th>Prescription</th></tr>
+{% for c in actes %}<tr><td>{{c.date_acte|fr}}</td><td>{{c.hopital}}</td><td>{{c.motif}}</td><td>{{c.constantes}}</td><td>{{c.diagnostic}}</td><td>{{c.prescription}}</td></tr>{% endfor %}</table>
+{% if ecrit %}<details><summary>Ajouter une consultation</summary><form method="post" action="/patient/{{p.id}}/consultations"><input type="hidden" name="csrf" value="{{csrf()}}">
+<input name="date_acte" type="date" required><input name="motif" placeholder="Motif" required><input name="constantes" placeholder="Constantes (tension, pouls…)"><textarea name="diagnostic" placeholder="Diagnostic"></textarea><textarea name="prescription" placeholder="Prescription"></textarea><button>Ajouter la consultation</button></form></details>{% endif %}
+</section>
+<section class="onglet" data-id="vaccins"><h2>Vaccins</h2><table><tr><th>Date</th><th>Vaccin</th><th>Dose</th><th>Lot</th><th>Rappel</th></tr>
+{% for v in vaccins %}<tr><td>{{v.date_admin|fr}}</td><td>{{v.vaccin}}</td><td>{{v.dose}}</td><td>{{v.lot}}</td><td>{{v.prochain_rappel|fr}}</td></tr>{% endfor %}</table>
+{% if ecrit %}<details><summary>Ajouter un vaccin</summary><form method="post" action="/patient/{{p.id}}/vaccins"><input type="hidden" name="csrf" value="{{csrf()}}">
+<input name="vaccin" placeholder="Vaccin" required><input name="dose" placeholder="Dose"><label>Date<input name="date_admin" type="date" required></label><input name="lot" placeholder="Lot"><label>Prochain rappel<input name="prochain_rappel" type="date"></label><button>Ajouter le vaccin</button></form></details>{% endif %}
+</section>
+<script>function voir(){const l=[...document.querySelectorAll('.onglet')],h=location.hash.slice(1),id=l.some(s=>s.dataset.id===h)?h:'identite';l.forEach(s=>s.hidden=s.dataset.id!==id);document.querySelectorAll('.onglets a').forEach(a=>a.classList.toggle('actif',a.hash==='#'+id))}onhashchange=voir;voir()</script>
+{% endblock %}
+{% block cote %}<h2>Résumé</h2>{% if actes %}<p>Dernière consultation : {{actes[0].date_acte|fr}}<br>{{actes[0].hopital or "Hôpital non précisé"}}<br>{{actes[0].motif}}</p>{% endif %}<p>Groupe sanguin : {{p.groupe_sanguin or '—'}}</p>{% include "mesure.html" %}<p><a href="/patient/{{p.id}}/resume">Résumé imprimable</a></p>{% endblock %}

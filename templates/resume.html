@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block contenu %}
+<form class="carte noprint">{% for k, t in categories %}<label class="coche"><input type="checkbox" name="c" value="{{k}}" {{'checked' if k in choix}}> {{t}}</label>{% endfor %}
+<button>Appliquer</button> <a href="?">Tout</a> · <a href="?c=allergies&c=antecedents&c=constantes">Urgence</a> · <a href="/patient/{{p.id}}">Retour au dossier</a></form>
+<h1>{{p.nom}} {{p.prenom}}</h1><p>Matricule {{p.matricule or '—'}}, {{p.date_naissance|age}}, sexe {{p.sexe or '—'}}, groupe {{p.groupe_sanguin or 'inconnu'}}<br>Édité le {{edition}} par {{g.user.username}}, {{g.user.hopital}}</p>
+{% include "alerte.html" %}
+{% if 'identite' in choix %}<h2>Identité et contacts</h2><ul>{% for n, t, x in champs %}{% if p[n] %}<li>{{t}} : {{p[n]|fr if x=='date' else p[n]}}</li>{% endif %}{% endfor %}</ul>{% endif %}
+{% if 'allergies' in choix %}<h2>Allergies</h2><ul>{% for a in allergies %}<li>{{a.substance}} ({{a.severite}}) {{a.notes}}</li>{% else %}<li>Aucune saisie.</li>{% endfor %}</ul>{% endif %}
+{% if 'antecedents' in choix %}<h2>Antécédents et traitements actifs</h2><ul>{% for a in antecedents if a.actif %}<li>{{a.type}} : {{a.libelle}} {{a.notes}}</li>{% else %}<li>Rien de saisi.</li>{% endfor %}</ul>{% endif %}
+{% if 'constantes' in choix %}<h2>Dernières constantes</h2>{% include "mesure.html" %}{% endif %}
+{% if 'consultations' in choix %}<h2>Consultations</h2><ul>{% for c in actes %}<li>{{c.date_acte|fr}}, {{c.hopital}} : {{c.motif}}. {{c.diagnostic}} {{c.prescription}}</li>{% else %}<li>Aucune.</li>{% endfor %}</ul>{% endif %}
+{% if 'vaccins' in choix %}<h2>Vaccins</h2><ul>{% for v in vaccins %}<li>{{v.date_admin|fr}} : {{v.vaccin}} {{v.dose}}</li>{% else %}<li>Aucun.</li>{% endfor %}</ul>{% endif %}
+<button onclick="print()">Imprimer ou enregistrer en PDF</button>{% endblock %}

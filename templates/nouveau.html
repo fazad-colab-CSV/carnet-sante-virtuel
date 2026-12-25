@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block contenu %}<h1>Nouveau patient</h1>
+<form method="post" action="/" enctype="multipart/form-data" class="carte colonnes"><input type="hidden" name="csrf" value="{{csrf()}}">
+<label>Code dossier<input name="code_dossier" required></label>{% set p = none %}{% include "champs.html" %}<label>Code secret (6 chiffres, saisi par le patient)<input name="code" type="password" inputmode="numeric" pattern="[0-9]{6}" autocomplete="new-password" required></label><button>Créer le patient</button></form>{% endblock %}

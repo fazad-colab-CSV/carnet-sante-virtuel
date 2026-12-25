@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block contenu %}<h1>Alertes d’accès d’urgence</h1>
+<table><tr><th>Date et heure</th><th>Hôpital et agent</th><th>Dossier</th><th>Motif</th><th>Examen</th></tr>
+{% for l in lignes %}<tr><td>{{l.quand}}</td><td>{{l.hopital}}, {{l.agent}}</td><td>{{l.cible}}</td><td>{{l.motif}}</td><td>{% if l.vue %}Examinée{% else %}<form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="id" value="{{l.id}}"><button>Marquer examinée</button></form>{% endif %}</td></tr>{% else %}<tr><td colspan="5">Aucune alerte.</td></tr>{% endfor %}</table>{% endblock %}

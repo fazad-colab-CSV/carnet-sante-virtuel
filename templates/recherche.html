@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block contenu %}<h1>Accès à un carnet privé</h1>
+<form method="post" action="/recherche" class="carte" autocomplete="off"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="vers" value="{{vers}}">
+<input name="matricule" placeholder="Matricule du patient" required>
+<label>Code secret, saisi par le patient lui-même<input name="code" type="password" inputmode="numeric" maxlength="6"></label>
+{% if g.user.autorite %}<input name="motif" placeholder="Autorité de santé : motif obligatoire sans code">{% endif %}
+<button>Ouvrir pour 30 minutes</button></form>{% endblock %}

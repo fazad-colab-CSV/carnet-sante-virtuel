@@ -1,0 +1,2 @@
+{% set graves = allergies|selectattr('severite','equalto','sévère')|list %}
+<div class="carte {{'alerte' if graves}}">{% if graves %}Allergie sévère : {{graves|map(attribute='substance')|join(', ')}}{% elif allergies %}Aucune allergie sévère saisie ({{allergies|length}} autre(s)).{% else %}Aucune allergie saisie.{% endif %}</div>

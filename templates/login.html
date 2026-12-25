@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block contenu %}
+<h1>{{ "Créer le compte administrateur" if premier else "Connexion" }}</h1>
+<form method="post" class="carte"><input type="hidden" name="csrf" value="{{csrf()}}">
+<input name="username" placeholder="Identifiant" required><input name="password" type="password" placeholder="Mot de passe" required>
+<button>{{ "Créer le compte" if premier else "Se connecter" }}</button></form>{% endblock %}

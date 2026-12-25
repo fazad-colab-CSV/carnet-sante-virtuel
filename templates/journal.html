@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block contenu %}<h1>{{titre}}</h1><p>{{'National, tous les hôpitaux' if g.user.id==1 else g.user.hopital}}.
+{% if complet %}Page {{page}}. {% if page>1 %}<a href="?page={{page-1}}">Plus récentes</a>{% endif %} {% if lignes|length==500 %}<a href="?page={{page+1}}">Plus anciennes</a>{% endif %}{% else %}500 dernières actions.{% endif %}</p>
+<table><tr><th>Date et heure</th><th>Hôpital</th><th>Agent</th><th>Action</th><th>Dossier</th><th>Motif et détail</th></tr>
+{% for l in lignes %}<tr><td>{{l.quand}}</td><td>{{l.hopital or '—'}}</td><td>{{l.agent or l.username}}</td><td>{{l.action}}</td><td>{{l.cible}}</td><td>{{l.motif or ''}} {% if g.user.autorite %}{{l.details or ''}}{% endif %}</td></tr>{% endfor %}</table>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block contenu %}<h1>Patients</h1>
+<input id="q" placeholder="Rechercher un nom ou un code">
+<p id="nb">{{patients|length}} patient(s)</p>
+<table><tr><th>Code</th><th>Nom</th><th>Né(e) le</th></tr>
+{% for p in patients %}<tr class="l"><td>{{p.code_dossier}}</td><td><a href="/patient/{{p.id}}">{{p.nom}} {{p.prenom}}</a></td><td>{{p.date_naissance|fr}} ({{p.date_naissance|age}})</td></tr>
+{% else %}<tr><td colspan="3">Aucun patient. Ajoutez le premier avec le formulaire.</td></tr>{% endfor %}</table>
+<script>q.oninput=()=>{let n=0;document.querySelectorAll('.l').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(q.value.toLowerCase());if(!r.hidden)n++});nb.textContent=n+' patient(s)'}</script>
+{% endblock %}

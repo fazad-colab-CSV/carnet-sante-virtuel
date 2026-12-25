@@ -1,0 +1,38 @@
+:root{--fond:#F4F6F8;--carte:#fff;--bord:#DCE3EA;--texte:#102A43;--bleu:#0F6CBD;--rouge:#B42318}
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:240px 1fr 300px;min-height:100vh;background:var(--fond);color:var(--texte);font:15px/1.5 system-ui,sans-serif}
+nav,aside{background:var(--carte);padding:20px;border-right:1px solid var(--bord)}
+aside{border:0;border-left:1px solid var(--bord)}
+nav a{display:block;margin:14px 0}nav form{margin:30px 0 10px}
+main{padding:24px;min-width:0}
+a{color:var(--bleu)}
+input,select,textarea{display:block;width:100%;margin:6px 0;padding:8px;border:1px solid var(--bord);border-radius:4px;font:inherit}
+button{background:var(--bleu);color:#fff;border:0;border-radius:4px;padding:9px 14px;font:inherit}
+table{width:100%;border-collapse:collapse;background:var(--carte)}
+th,td{border:1px solid var(--bord);padding:8px;text-align:left;vertical-align:top}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:6px;padding:14px;margin-bottom:12px}
+.alerte{background:#FDECEA;border:2px solid var(--rouge);color:var(--rouge);font-weight:700}
+.msg{border-left:4px solid var(--bleu);background:var(--carte);padding:10px}
+details{margin:10px 0}summary{cursor:pointer;color:var(--bleu)}
+nav{display:flex;flex-direction:column}
+nav a{text-decoration:none;margin:4px 0;padding:8px 10px;border-left:3px solid transparent}
+nav a.actif{background:#E8F1FA;border-left-color:var(--bleu);font-weight:600}
+nav .bas{margin-top:auto}
+main:has(+aside:empty){grid-column:2/-1}
+aside:empty{display:none}
+input,select{height:40px;background:var(--carte);color:var(--texte)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.badge{background:#E8F1FA;border-radius:10px;padding:1px 8px;font-size:12px}
+.grand{font-size:32px;font-weight:700}
+@media print{nav,aside,button,.btn2{display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{display:block;background:#fff}}
+form.carte{max-width:420px}
+.alerte{position:sticky;top:0;z-index:1}
+.badge.danger{background:#FDECEA;color:var(--rouge)}
+.onglets{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bord)}
+.onglets a{padding:8px 10px;text-decoration:none;border-bottom:3px solid transparent}
+.onglets a.actif{border-bottom-color:var(--bleu);font-weight:600}
+.photo{width:120px;height:150px;object-fit:cover;border:1px solid var(--bord);border-radius:6px}
+body{grid-template-columns:240px 1fr}
+.colonnes{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:end}
+.coche{display:inline-block;margin-right:14px}.coche input{display:inline;width:auto;height:auto}
+@media print{.noprint{display:none}body{display:block}}

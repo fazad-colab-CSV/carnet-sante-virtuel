@@ -1,0 +1,2 @@
+{% for n, titre, t in champs %}<label>{{titre}}{% if ',' in t %}<select name="{{n}}"><option value="">Inconnu</option>{% for o in t.split(',') %}<option {{'selected' if p and p[n]==o}}>{{o}}</option>{% endfor %}</select>{% else %}<input name="{{n}}" type="{{t}}" value="{{(p[n] or '') if p else ''}}" {{'required' if n in ['nom','prenom']}}>{% endif %}</label>{% endfor %}
+<label>Photo (JPG ou PNG, 2 Mo max)<input name="photo" type="file" accept="image/jpeg,image/png"></label>

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block contenu %}<h1>Comptes et sauvegarde</h1><div class="duo">
+<section class="carte"><h2>Créer un compte</h2><ul>{% for u in users %}<li>{{u.username}} : {{u.fonction or u.role}}, {{u.hopital}}</li>{% endfor %}</ul>
+<form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="action" value="compte">
+<input name="username" placeholder="Identifiant" required><input name="password" type="password" placeholder="Mot de passe (8 caractères min.)" minlength="8" required>
+<select name="fonction"><option>Médecin</option><option>Infirmier(ère)</option><option>Autre</option></select>{% if g.user.id==1 %}<input name="hopital" placeholder="Hôpital (vide : le vôtre)">{% endif %}{% if g.user.id==1 %}<label class="coche"><input type="checkbox" name="autorite" value="1"> Autorité de santé supérieure</label>{% endif %}<select name="role"><option>lecture</option><option>soignant</option><option>admin</option></select><button>Créer le compte</button></form></section>
+{% if g.user.id==1 %}<section class="carte"><h2>Sauvegarde</h2>{% if derniere %}<p>Dernier fichier : {{derniere.nom}}<br>{{derniere.date}}, {{derniere.taille}} Ko</p>{% else %}<p>Aucune sauvegarde pour le moment.</p>{% endif %}
+<form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="action" value="sauvegarde"><button>Sauvegarder la base</button></form></section>
+<section class="carte"><h2>Stockage du téléphone</h2><p>Dossier Download/CarnetSante. Fichiers non chiffrés.</p><ul>{% for f in externes %}<li>{{f.nom}}, {{f.date}}, {{f.taille}} Ko, contrôle : {{f.etat}}</li>{% else %}<li>Aucune copie visible.</li>{% endfor %}</ul>
+<form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="action" value="externe"><button>Copier la base</button></form></section>
+<section class="carte"><h2>Tests</h2><form method="post"><input type="hidden" name="csrf" value="{{csrf()}}"><input type="hidden" name="action" value="fictifs"><button>Créer 3 patients fictifs</button></form></section>{% endif %}</div>{% endblock %}
