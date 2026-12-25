@@ -1,7 +1,7 @@
 name: Verifier, decompresser, publier
 on:
   push:
-    paths: ["carnet_sante_v*.zip"]
+    paths: ["carnet_sante_v*.zip", ".github/workflows/securite.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +17,7 @@ jobs:
       - name: Controler et decompresser le ZIP
         run: |
           ZIP=$(ls carnet_sante_v*.zip | sort -V | tail -1)
+          if [ -z "$ZIP" ]; then echo "Aucun ZIP a la racine du depot"; exit 1; fi
           VERSION=$(echo "$ZIP" | sed -E 's/carnet_sante_(v[0-9.]+)\.zip/\1/')
           if unzip -Z1 "$ZIP" | grep -E '(^/|\.\./|donnees/|\.db$|\.key$|\.env$|^carnet_sante/[^/]+/\.github/)'; then
             echo "Fichier interdit dans le ZIP"; exit 1
@@ -47,7 +48,7 @@ jobs:
           if git ls-remote --exit-code --tags origin "$VERSION"; then
             echo "$VERSION existe deja"; exit 1
           fi
-          cp "$ZIP" /tmp/version.zip
+          cp "$ZIP" "/tmp/$ZIP"
           cp -r "$SRC/." .
           rm carnet_sante_v*.zip
           git config user.name "github-actions[bot]"
@@ -56,5 +57,4 @@ jobs:
           git commit -m "Publication $VERSION"
           git tag "$VERSION"
           git push --atomic origin HEAD "$VERSION"
-          cp /tmp/version.zip "/tmp/$ZIP"
           gh release create "$VERSION" "/tmp/$ZIP" --title "$VERSION" --notes "Version de test, donnees fictives uniquement."
